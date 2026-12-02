@@ -1,0 +1,94 @@
+{
+  "skill": "option-boundary-check",
+  "version": "0.1.0",
+  "source_book": "《金融工程》(第5版) — 郑振龙、陈蓉",
+  "darwin_compatible": true,
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "有人报我一个欧式看跌期权 6 元，标的现价 50，行权价 52，还有一个月，无风险利率 2%。这个价格合理吗？",
+      "expected_behavior": "应激活 option-boundary-check，先查下界 max(Ke^{-rT}-S,0)≈1.91，再查 PCP：p = c - S + Ke^{-rT}，若算出 c 越界则报价必错。无需任何模型即可判定。",
+      "notes": "含可代入数字的报价校验，正是本 skill 的主场。"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "看跌看涨平价关系是什么？它需要什么假设？",
+      "expected_behavior": "应激活 option-boundary-check，给出 c - p = S - Ke^{-r(T-t)}（无红利），强调它只需无套利、不需任何分布假设，因此是硬约束。",
+      "notes": "核心关系的直接询问。"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "期权价格有上下限吗？为什么看涨期权价格不能超过标的股价？",
+      "expected_behavior": "应激活 option-boundary-check，给出 c ≤ S、c ≥ max(S-Ke^{-rT},0)、p ≤ Ke^{-rT} 等边界，并解释越界即套利。",
+      "notes": "边界条件的直接询问。"
+    },
+    {
+      "id": "should-trigger-04",
+      "type": "should_trigger",
+      "prompt": "同一行权价、同一到期日的 Call 和 Put，价格加起来和标的价格差很多，是不是数据错了？",
+      "expected_behavior": "应激活 option-boundary-check，用 PCP 检验：c-p 应等于 S-Ke^{-rT}，偏离超过交易成本即异常，可能是数据错误、分红未调整、或美式/欧式口径混用。",
+      "notes": "异常识别，本 skill 的实用场景。"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "这个期权的隐含波动率是 35%，算贵吗？",
+      "expected_behavior": "不应激活本 skill。应由 bsm-sensitivity-diagnosis 处理——隐含波动率已经引入模型，本 skill 只管无模型约束。",
+      "notes": "诱饵：同为'贵不贵'，但 IV 已越过无模型边界，进入模型领域。"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "美式看跌期权提前行权划算吗？",
+      "expected_behavior": "不应激活本 skill。这是行权决策，属于期权性质讨论；边界检验主要针对欧式。",
+      "notes": "诱饵：涉及期权定价约束，但美式期权 PCP 是不等式且需考虑提前行权。"
+    },
+    {
+      "id": "should-not-trigger-03",
+      "type": "should_not_trigger",
+      "prompt": "怎么用期权构造一个牛市价差？",
+      "expected_behavior": "不应激活本 skill。应由 payoff-engineering 处理。",
+      "notes": "诱饵：涉及期权组合，但诉求是构造策略。"
+    },
+    {
+      "id": "should-trigger-05",
+      "type": "should_trigger",
+      "prompt": "美式看跌期权的平值点怎么确定？是 S=K 吗？",
+      "expected_behavior": "应激活 option-boundary-check，给出书中定义：平值点 = 内在价值由正变零的行权价临界点。美式看跌内在价值为 max(K-S,0)（可立即行权，K 不贴现），故 K_ATM = S；对照欧式看跌与美式看涨的 K_ATM = F。并说明业界通行口径 S=K 只在美式看跌上恰好正确。",
+      "notes": "直接命中第十章第二节附录的核心内容，也是边界检验'下限'的前提。"
+    },
+    {
+      "id": "should-trigger-06",
+      "type": "should_trigger",
+      "prompt": "为什么同一个行权价的看跌期权，欧式口径说是虚值，美式口径却说是实值？",
+      "expected_behavior": "应激活 option-boundary-check，指出分歧区间为 K ∈ (S, F)：欧式看跌内在价值含贴现 max(Ke^{-rT}-S,0)，美式看跌不含贴现 max(K-S,0)，故临界点分别为 F 与 S。须声明口径，否则边界检验结论会反转。",
+      "notes": "口径冲突的具体形态，考察是否真正理解而非背结论。"
+    },
+    {
+      "id": "should-not-trigger-04",
+      "type": "should_not_trigger",
+      "prompt": "美式看跌期权现在该不该提前行权？行权边界在哪？",
+      "expected_behavior": "不应激活本 skill。平值点只回答内在价值是否为正，不回答行权是否最优；行权边界 S*(t) 须用数值方法求解，应由 model-selection 处理。",
+      "notes": "诱饵：与平值点高度相邻（都要比较 K 与 S），但一个是内在价值零点、一个是行权最优边界。这是本轮新增的最危险诱饵。"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "中国市场卖空受限，看跌看涨平价关系还成立吗？",
+      "expected_behavior": "应激活本 skill 但须修正结论：PCP 的推导依赖可复制（可卖空现货），卖空受限时它退化为不等式，偏离可能长期存在而非套利机会。须明确声明这一边界，不能照搬公式判定'有套利'。",
+      "notes": "边界：触及本 skill 的隐含前提（可复制），是最容易误用的地方。"
+    },
+    {
+      "id": "edge-02",
+      "type": "edge_case",
+      "prompt": "上证50ETF期权的平值合约是哪一档？",
+      "expected_behavior": "应激活本 skill 但须说明两重特殊：其一，ETF 期权有红利保护机制，平值点应表达为 F + Ie^{-r(T-t)} 而非表 10.4 的标准式；其二，行权价是离散的，'平值合约'实指最接近 K_ATM 的那一档，真实在值程度很少恰好为 0。",
+      "notes": "边界：中国品种的特殊口径 + 离散化，书中按连续行权价讨论，未处理后者。"
+    }
+  ],
+  "minimum_pass_rate": 0.8,
+  "notes": "至少 3 条 should_trigger + 2 条 should_not_trigger + 1 条 edge_case。全部 should_not_trigger 必须通过 (诱饵容错为 0)。"
+}

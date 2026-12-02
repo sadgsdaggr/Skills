@@ -1,0 +1,66 @@
+{
+  "skill": "model-selection",
+  "version": "0.1.0",
+  "source_book": "《金融工程》(第5版) — 郑振龙、陈蓉",
+  "darwin_compatible": true,
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "要为一个挂钩 5 只股票、每月观察、有提前赎回条款的产品定价，用哪种方法？",
+      "expected_behavior": "应激活 model-selection，判定 5 维→排除树图/差分，提前行权→MC 不能直接用，结论指向 LSM，并说明须做基函数稳健性检验。",
+      "notes": "V2 预测力问题的原型。"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "二叉树、蒙特卡罗、有限差分，这三个方法该怎么选？",
+      "expected_behavior": "应激活 model-selection，给出三条失效边界：提前行权（树图强、MC 弱）、路径依赖（树图不可、MC 强）、维度（格点法 >3 维失效、MC 线性增长）。",
+      "notes": "核心选型问题。"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "我用显性差分算期权价格，结果是负的，网格加密了还是不对。",
+      "expected_behavior": "应激活 model-selection，判定为显性格式的稳定性条件被破坏（三个概率为负 → 破坏无套利），应改用隐性差分（无条件稳定）。",
+      "notes": "具体技术故障，本 skill 的诊断能力。"
+    },
+    {
+      "id": "should-trigger-04",
+      "type": "should_trigger",
+      "prompt": "路径依赖期权是不是一定要用蒙特卡罗？",
+      "expected_behavior": "应激活 model-selection，回答'不是'：低维（<3 变量）路径依赖用树图/差分更快，书中明言三个以下变量时 MC 反而偏慢。",
+      "notes": "反直觉结论，考的是是否真读过。"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "一个标准欧式看涨期权，怎么定价？",
+      "expected_behavior": "不应激活本 skill。解析解优先，应由 bsm-sensitivity-diagnosis 处理。",
+      "notes": "诱饵：定价问题，但不需要数值方法。"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "这个结构化产品有哪些条款？帮我拆开。",
+      "expected_behavior": "不应激活本 skill。应由 contract-decomposition 先拆，拆完才知道维度与路径依赖类型。",
+      "notes": "诱饵：选型需要拆解结果，但诉求是拆解本身。"
+    },
+    {
+      "id": "should-not-trigger-03",
+      "type": "should_not_trigger",
+      "prompt": "蒙特卡罗要模拟多少条路径才够？",
+      "expected_behavior": "不应激活本 skill（或仅次要参考）。这是实现细节，通用统计知识即可；本 skill 关心方法选型而非参数调优。",
+      "notes": "诱饵：纯技术参数问题，不需要方法论。"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "高维 + 提前行权 + 强路径依赖，三条边界全踩，怎么办？",
+      "expected_behavior": "应激活 model-selection 但必须诚实回答'没有干净方案'：只能用 LSM（近似不可验证）或降维近似（需论证可接受），并明确书中未给出解法；建议做多方法交叉验证（两种方法结果接近才可信）。",
+      "notes": "边界：正是本 skill 最该诚实的地方——不能假装有标准答案。"
+    }
+  ],
+  "minimum_pass_rate": 0.8,
+  "notes": "至少 3 条 should_trigger + 2 条 should_not_trigger + 1 条 edge_case。全部 should_not_trigger 必须通过 (诱饵容错为 0)。"
+}

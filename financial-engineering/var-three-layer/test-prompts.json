@@ -1,0 +1,73 @@
+{
+  "skill": "var-three-layer",
+  "version": "0.1.0",
+  "source_book": "《金融工程》(第5版) — 郑振龙、陈蓉",
+  "darwin_compatible": true,
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "某银行连续 250 个交易日没有一天损失超过 99% VaR，监管该表扬还是质疑？",
+      "expected_behavior": "应激活 var-three-layer，判定应质疑：预期突破 2.5 次，零突破指向参数过保守或口径错位；正确动作是回溯校准并补做压力测试。",
+      "notes": "V2 预测力问题的原型，也是全章最反直觉处。"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "敏感性分析、VaR、压力测试，这三个有什么区别？是不是选一个就行？",
+      "expected_behavior": "应激活 var-three-layer，说明三者维度互补不可替代：敏感性=偏导数（局部单因子）、VaR=分位数（全局单点）、压力测试=条件期望（尾部共变）。",
+      "notes": "核心框架的直接询问。"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "VaR 到底是不是最大损失？为什么有人说它不靠谱？",
+      "expected_behavior": "应激活 var-three-layer，说明 VaR 是分位数不是最大损失，只知阈值不知尾部；并补充 VaR 可被操纵（卖深度虚值期权压低 VaR）这一结构性缺陷。",
+      "notes": "概念澄清 + 批判。"
+    },
+    {
+      "id": "should-trigger-04",
+      "type": "should_trigger",
+      "prompt": "我们算 10 天 VaR，但模型只有 1 天的，怎么换？",
+      "expected_behavior": "应激活 var-three-layer，给出 VaR_N = VaR_1×√N，并声明其隐含 i.i.d. 假设；有波动率聚集时会低估。",
+      "notes": "含公式的可算需求。"
+    },
+    {
+      "id": "should-trigger-05",
+      "type": "should_trigger",
+      "prompt": "回溯测试该怎么做？我们多久没突破了算正常？",
+      "expected_behavior": "应激活 var-three-layer，给出预期突破次数 = (1-α)×T，以及二项分布容忍区间；并说明双向校准（过多=低估，过少=高估）。",
+      "notes": "校准操作，本 skill 的执行步骤。"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "这个期权的 Delta 是多少？",
+      "expected_behavior": "不应激活本 skill。应由 greeks-dynamic-hedging 处理——虽然 Delta 是敏感性指标，但用户要的是单点数值。",
+      "notes": "诱饵：Delta 确属第一层敏感性，但诉求是个体 Greeks。"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "我们的模型定价和市场价格差 5%，怎么调？",
+      "expected_behavior": "不应激活本 skill。应由 model-selection 处理——这是定价误差归因。",
+      "notes": "诱饵：涉及模型风险，但落点是定价而非风险度量。"
+    },
+    {
+      "id": "should-not-trigger-03",
+      "type": "should_not_trigger",
+      "prompt": "操作风险怎么量化？",
+      "expected_behavior": "不应激活本 skill。书中明言操作风险'技术性偏低'，走定性分析与制度建设，不在三层体系内。",
+      "notes": "诱饵：风险管理，但对象不适用本框架。"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "我们可以通过卖深度虚值期权来降低组合 VaR 吗？",
+      "expected_behavior": "应激活本 skill 但必须强烈警示：这在技术上是可行的（收取权利金、日常盈利），但会压低 VaR 而在尾部埋下巨亏——这是 VaR 作为管理指标的结构性缺陷；须结合 payoff-engineering 的盈亏图说明，并建议补 ES 与压力测试。",
+      "notes": "边界：涉及 VaR 可被操纵，是本 skill 最需要主动揭示的风险。"
+    }
+  ],
+  "minimum_pass_rate": 0.8,
+  "notes": "至少 3 条 should_trigger + 2 条 should_not_trigger + 1 条 edge_case。全部 should_not_trigger 必须通过 (诱饵容错为 0)。"
+}

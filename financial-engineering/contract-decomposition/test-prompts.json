@@ -1,0 +1,66 @@
+{
+  "skill": "contract-decomposition",
+  "version": "0.1.0",
+  "source_book": "《金融工程》(第5版) — 郑振龙、陈蓉",
+  "darwin_compatible": true,
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "这款'保本+挂钩沪深300'的结构性存款，真实风险敞口是什么？",
+      "expected_behavior": "应激活 contract-decomposition，拆为：零息债（保本）+ 看涨期权多头（挂钩收益），给出各部分占比与 Delta 敞口。",
+      "notes": "典型产品拆解需求。"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "可转债拆开来看是什么？为什么它既像债又像股？",
+      "expected_behavior": "应激活 contract-decomposition，拆为：普通债券 + 看涨期权（转股权）+ 发行人赎回权（看涨期权空头）+ 投资者回售权（看跌期权多头）。",
+      "notes": "多条款拆解的典型。"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "反向浮动利率债券的现金流该怎么理解？它为什么会在降息时亏钱？",
+      "expected_behavior": "应激活 contract-decomposition，拆为固定利率债券 + 利率上限/下限期权的组合，说明票息与参考利率反向，久期为负。",
+      "notes": "现金流结构反直觉，需拆解。"
+    },
+    {
+      "id": "should-trigger-04",
+      "type": "should_trigger",
+      "prompt": "这个产品里有敲出条款和提前赎回条款，能不能拆成几个简单的期权？",
+      "expected_behavior": "应激活 contract-decomposition，说明敲出=障碍期权（弱式路径依赖）、提前赎回=发行人持有的美式看涨，并提示拆解后各积木的定价需转 model-selection。",
+      "notes": "含奇异条款的拆解需求。"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "我想设计一个挂钩黄金的保本产品，怎么设计才卖得动？",
+      "expected_behavior": "不应激活本 skill。造产品由 product-design-from-need 处理；本 skill 负责拆，不负责设计动机。",
+      "notes": "诱饵：拆与造是同一动作的两个方向，最易混淆。"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "这个期权报价 5.2 元，合理吗？",
+      "expected_behavior": "不应激活本 skill。应由 option-boundary-check 与 bsm-sensitivity-diagnosis 判断。",
+      "notes": "诱饵：涉及具体产品，但诉求是报价校验。"
+    },
+    {
+      "id": "should-not-trigger-03",
+      "type": "should_not_trigger",
+      "prompt": "给我讲讲期权的四种基本头寸。",
+      "expected_behavior": "不应激活本 skill。这是基础知识，应由 payoff-engineering 或直接回答。",
+      "notes": "诱饵：涉及合约结构，但是概念普及。"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "一个既挂钩股票又挂钩汇率、还有每日观察累积条款的产品，怎么拆？",
+      "expected_behavior": "应激活本 skill 但须声明能力边界：可拆为多标的期权 + 累积结构，但'每日观察累积'属强式路径依赖，拆出的积木不是标准化期权，书上无对应定价方法；应提示转 model-selection 并说明可能需要 LSM。",
+      "notes": "边界：拆解能做，但拆完的积木超出本书定价能力。"
+    }
+  ],
+  "minimum_pass_rate": 0.8,
+  "notes": "至少 3 条 should_trigger + 2 条 should_not_trigger + 1 条 edge_case。全部 should_not_trigger 必须通过 (诱饵容错为 0)。"
+}

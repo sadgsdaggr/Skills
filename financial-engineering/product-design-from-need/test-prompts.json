@@ -1,0 +1,66 @@
+{
+  "skill": "product-design-from-need",
+  "version": "0.1.0",
+  "source_book": "《金融工程》(第5版) — 郑振龙、陈蓉",
+  "darwin_compatible": true,
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "客户嫌我们的贷款利率太高，能不能设计一个产品让客户觉得便宜而我们成本不增？",
+      "expected_behavior": "应激活 product-design-from-need，先诊断需求真实性（客户要的是'更低利率'还是'更低的下行风险'），再给出结构性方案（如利率上限、分段计息），并说明三赢的前提。",
+      "notes": "Rhone-Poulenc 案例的同构问题。"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "怎么把'我认为黄金会涨但有上限'这个观点卖给别人？",
+      "expected_behavior": "应激活 product-design-from-need，把观点翻译成现金流要求，设计区间累积或敲出结构，并检查需求真实性（买方是否也有同样观点）。",
+      "notes": "观点→产品的转化。"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "为什么很多结构化产品设计出来没人买？问题出在哪？",
+      "expected_behavior": "应激活 product-design-from-need，指出常见病：只做了积木拼装没做需求诊断；或结构复杂度超出客户理解，导致信任崩塌；或定价中隐含过高费用被识破。",
+      "notes": "产品失败归因，属本 skill 诊断环节。"
+    },
+    {
+      "id": "should-trigger-04",
+      "type": "should_trigger",
+      "prompt": "金融创新是不是就是在发明新东西？",
+      "expected_behavior": "应激活 product-design-from-need，说明金融创新不是发明新工具，而是把已有现金流重新切分与重新分配（风险收益特征的匹配与组合）。",
+      "notes": "概念澄清，直指本书立场。"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "这款产品的条款我读不懂，帮我拆一下。",
+      "expected_behavior": "不应激活本 skill。应由 contract-decomposition 处理——拆解，不是设计。",
+      "notes": "诱饵：同一动作反向，最易混淆。"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "怎么给这个期权定价？",
+      "expected_behavior": "不应激活本 skill。应由 bsm-sensitivity-diagnosis 或 model-selection 处理。",
+      "notes": "诱饵：产品设计需要定价，但诉求是定价本身。"
+    },
+    {
+      "id": "should-not-trigger-03",
+      "type": "should_not_trigger",
+      "prompt": "客户的风险承受能力怎么评估？",
+      "expected_behavior": "不应激活本 skill。这是 KYC/适当性管理，超出本书范围。",
+      "notes": "诱饵：与'了解需求'相似，但属于合规流程。"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "我们发现一个套利机会，能不能包装成产品卖给客户？",
+      "expected_behavior": "应激活本 skill 但必须指出立场冲突：套利机会若真实存在，机构应自营；包装卖给客户等于把无风险收益让渡换取客户承担的风险，且作者明确说'随着资本市场的不断完善，套利机会将消失'——以消失的套利为基础的产品是不可持续设计。",
+      "notes": "边界：涉及伦理与可持续性，书中通过互换套利案例隐含表达了批判。"
+    }
+  ],
+  "minimum_pass_rate": 0.8,
+  "notes": "至少 3 条 should_trigger + 2 条 should_not_trigger + 1 条 edge_case。全部 should_not_trigger 必须通过 (诱饵容错为 0)。"
+}

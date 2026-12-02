@@ -1,0 +1,66 @@
+{
+  "skill": "hedging-four-questions",
+  "version": "0.1.0",
+  "source_book": "《金融工程》(第5版) — 郑振龙、陈蓉",
+  "darwin_compatible": true,
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "我要给一批铜库存做套保，该选哪个合约、做多还是做空、做多少？",
+      "expected_behavior": "应激活 hedging-four-questions，依次回答四问：合约种类（对应品种/交割地）、到期日（与现货出售时点匹配）、方向（库存多→卖空）、数量（套保比率，可用最小方差法）。",
+      "notes": "四问的完整命中。"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "套保比率是 1 就一定对吗？为什么很多企业套保比率只有 0.6？",
+      "expected_behavior": "应激活 hedging-four-questions，说明最优套保比率 h* = ρ·σ_S/σ_F，1 只在完全相关时最优；并提示相关性不稳定时该比率本身也是估计值。",
+      "notes": "直击'套保比率'这一核心概念。"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "基差风险是什么？为什么套保之后还会亏钱？",
+      "expected_behavior": "应激活 hedging-four-questions，说明套保消除的是价格风险而非基差风险，基差 = 现货 - 期货，基差走弱则空头套保亏损。",
+      "notes": "基差风险是四问的必然结果，属本 skill 范围。"
+    },
+    {
+      "id": "should-trigger-04",
+      "type": "should_trigger",
+      "prompt": "交叉套保怎么选替代合约？会不会引入新风险？",
+      "expected_behavior": "应激活 hedging-four-questions，说明用相关性高的替代品种可降低但不消除风险，引入的是基差风险与相关性漂移风险，并给出 R² 检验思路。",
+      "notes": "四问中第一问的延伸。"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "我已 Delta 中性了，为什么还是天天亏钱？",
+      "expected_behavior": "不应激活本 skill。这是动态对冲的希腊字母问题（Gamma/Theta 权衡），应由 greeks-dynamic-hedging 处理；或涉及全局/局部风险误判，见 global-vs-local-risk。",
+      "notes": "诱饵：'对冲了还亏'与本 skill 的基差风险表述高度相似，但成因不同。"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "我们组合的 VaR 是 500 万，这个数合理吗？",
+      "expected_behavior": "不应激活本 skill。这是风险度量与校准，应由 var-three-layer 处理。",
+      "notes": "诱饵：风险管理话题，但不涉及套保决策。"
+    },
+    {
+      "id": "should-not-trigger-03",
+      "type": "should_not_trigger",
+      "prompt": "卖出看涨期权收取权利金，这个策略的风险在哪？",
+      "expected_behavior": "不应激活本 skill。这是收益结构分析，应由 payoff-engineering 处理。",
+      "notes": "诱饵：含'风险'与'策略'，但诉求是盈亏图结构。"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "我们有一笔浮动利率贷款，想用利率互换锁定成本，这算套保吗？用四问怎么套？",
+      "expected_behavior": "应激活本 skill 但需扩展：四问框架适用（品种=互换、期限=贷款重定价日、方向=付固定收浮动、数量=本金），但须说明互换的'数量'还涉及摊销型本金的期数匹配，且互换存在对手方信用风险——这是四问框架未覆盖的维度。",
+      "notes": "边界：四问原生于期货，迁移到互换需补充信用风险维度。"
+    }
+  ],
+  "minimum_pass_rate": 0.8,
+  "notes": "至少 3 条 should_trigger + 2 条 should_not_trigger + 1 条 edge_case。全部 should_not_trigger 必须通过 (诱饵容错为 0)。"
+}

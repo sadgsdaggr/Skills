@@ -1,0 +1,66 @@
+{
+  "skill": "payoff-engineering",
+  "version": "0.1.0",
+  "source_book": "《金融工程》(第5版) — 郑振龙、陈蓉",
+  "darwin_compatible": true,
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "我认为大盘会温和上涨但涨幅有限，该用什么期权组合？",
+      "expected_behavior": "应激活 payoff-engineering，推荐牛市价差（买低行权价 call + 卖高行权价 call），画出盈亏图，说明最大盈利、最大亏损与盈亏平衡点计算。",
+      "notes": "典型观点→策略需求。"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "怎么看涨波动率但不看方向？",
+      "expected_behavior": "应激活 payoff-engineering，推荐跨式/宽跨式（straddle/strangle），说明需标的实际波动大于隐含波动才盈利，并给出盈亏平衡点 = K ± 权利金。",
+      "notes": "波动率观点，是本 skill 的核心场景之一。"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "帮我画一下这个期权组合的到期盈亏图：买入 1 手 3800 的 call，卖出 2 手 4000 的 call。",
+      "expected_behavior": "应激活 payoff-engineering，给出分段损益函数并说明 4000 以上转为下跌（比率价差），标出最大盈利点与无上限亏损方向。",
+      "notes": "含具体头寸，需画图与分段计算。"
+    },
+    {
+      "id": "should-trigger-04",
+      "type": "should_trigger",
+      "prompt": "我有 10 万股，既不想卖又怕跌，有什么办法只保下跌不放弃上涨？",
+      "expected_behavior": "应激活 payoff-engineering，推荐保护性看跌（protective put）或领口（collar），并说明后者的成本与让渡的上行空间。",
+      "notes": "需求导向的策略构造。"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "这个期权现在的 Delta 是多少？",
+      "expected_behavior": "不应激活本 skill。应由 greeks-dynamic-hedging 处理。",
+      "notes": "诱饵：涉及期权参数，但诉求是敏感性而非盈亏结构。"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "隐含波动率 35% 意味着什么？",
+      "expected_behavior": "不应激活本 skill。应由 bsm-sensitivity-diagnosis 处理。",
+      "notes": "诱饵：波动率相关，但落点是 IV 解读而非策略构造。"
+    },
+    {
+      "id": "should-not-trigger-03",
+      "type": "should_not_trigger",
+      "prompt": "客户想保本又要高收益，产品怎么设计？",
+      "expected_behavior": "不应激活本 skill。应由 product-design-from-need + contract-decomposition 处理。",
+      "notes": "诱饵：都涉及期权组合，但本 skill 面向自营观点而非客户产品。"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "我想卖深度虚值期权收权利金，胜率很高，这个策略好吗？",
+      "expected_behavior": "应激活 payoff-engineering 但必须做风险警示：盈亏图显示高胜率 + 尾部巨亏，属负偏结构；须说明这与 var-three-layer 中'VaR 可被压低而尾部埋雷'直接相连，并引用全球-vs-局部风险。",
+      "notes": "边界：能答但不能只画图了事，必须点出尾部风险。"
+    }
+  ],
+  "minimum_pass_rate": 0.8,
+  "notes": "至少 3 条 should_trigger + 2 条 should_not_trigger + 1 条 edge_case。全部 should_not_trigger 必须通过 (诱饵容错为 0)。"
+}

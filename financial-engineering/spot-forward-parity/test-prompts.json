@@ -1,0 +1,66 @@
+{
+  "skill": "spot-forward-parity",
+  "version": "0.1.0",
+  "source_book": "《金融工程》(第5版) — 郑振龙、陈蓉",
+  "darwin_compatible": true,
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "远期价格和现货价格之间是什么关系？有分红怎么调整？",
+      "expected_behavior": "应激活 spot-forward-parity，给出 F = S·e^{(r-q)(T-t)} 及分红现值、存储成本、便利收益的调整项，并列出四档式。",
+      "notes": "核心公式的直接询问。"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "股指期货理论价格怎么算？沪深 300 现在 3800 点，无风险利率 2.5%，股息率 2%，三个月合约。",
+      "expected_behavior": "应激活 spot-forward-parity，代入 F = 3800·e^{(0.025-0.02)×0.25}，得约 3804.75 点，并说明这是无套利区间中枢。",
+      "notes": "含可直接代入的数字，属于本 skill 的执行场景。"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "什么是持有成本模型？为什么商品期货要考虑存储成本和便利收益？",
+      "expected_behavior": "应激活 spot-forward-parity，说明持有成本 = 资金成本 + 存储成本 - 便利收益，便利收益是持有实物而非合约的期权价值。",
+      "notes": "概念 + 机制解释，属本 skill 范围。"
+    },
+    {
+      "id": "should-trigger-04",
+      "type": "should_trigger",
+      "prompt": "外汇远期该用利率平价还是持有成本模型？两者是一回事吗？",
+      "expected_behavior": "应激活 spot-forward-parity，说明利率平价是持有成本模型在外汇上的特例（q 换成外币利率），F = S·e^{(r_d - r_f)(T-t)}。",
+      "notes": "跨品种迁移，属于本 skill 的 A2 类型。"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "期权价格的下限怎么推？看跌看涨平价关系是什么？",
+      "expected_behavior": "不应激活本 skill。这是期权平价关系（PCP），应由 option-boundary-check 处理。",
+      "notes": "诱饵：'平价'二字相同，但对象是期权而非远期。"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "我想对冲三个月后买入股票的涨价风险，该买多少手期货？",
+      "expected_behavior": "不应激活本 skill。这是套保数量决策，应由 hedging-four-questions 处理。",
+      "notes": "诱饵：用到期货，但诉求是套保决策而非定价。"
+    },
+    {
+      "id": "should-not-trigger-03",
+      "type": "should_not_trigger",
+      "prompt": "远期合约的 Delta 是多少？怎么用期货对冲期权组合的 Delta？",
+      "expected_behavior": "不应激活本 skill。这是希腊字母与对冲，应由 greeks-dynamic-hedging 处理。",
+      "notes": "诱饵：涉及远期合约定价结果，但落点是对冲参数。"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "比特币没有存储成本也没有便利收益，永续合约还有资金费率，平价定理还成立吗？",
+      "expected_behavior": "应激活本 skill 但须声明边界：持有成本模型可吸收资金费率（视作负的持有收益），但永续合约无到期日、且加密市场卖空与融资机制特殊，'无套利'前提需单独检验；结论应给区间而非点值。",
+      "notes": "边界：教科书模型遇到新资产类别，需检验前提而非套公式。"
+    }
+  ],
+  "minimum_pass_rate": 0.8,
+  "notes": "至少 3 条 should_trigger + 2 条 should_not_trigger + 1 条 edge_case。全部 should_not_trigger 必须通过 (诱饵容错为 0)。"
+}

@@ -1,0 +1,66 @@
+{
+  "skill": "bsm-sensitivity-diagnosis",
+  "version": "0.1.0",
+  "source_book": "《金融工程》(第5版) — 郑振龙、陈蓉",
+  "darwin_compatible": true,
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "同一个月到期的两只期权，一只虚值一只平值，为什么虚值那只的隐含波动率反而更低？",
+      "expected_behavior": "应激活 bsm-sensitivity-diagnosis，说明这是波动率微笑/偏斜，低 IV 不等于便宜；诊断顺序先边界检验、再看微笑形状。",
+      "notes": "V2 预测力问题的原型。"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "在中国市场算出来的隐含波动率是负的，是不是软件有 bug？",
+      "expected_behavior": "应激活 bsm-sensitivity-diagnosis，判定为无套利/可复制前提失效（现货卖空受限），不是数值 bug；应改用 Black 公式。",
+      "notes": "书中明确记录的现象，本 skill 最有实践价值的结论。"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "期权的价格对五个变量分别怎么敏感？哪个变量最重要？",
+      "expected_behavior": "应激活 bsm-sensitivity-diagnosis，说明 S/K/T/r 可观察或确定，只有 σ 不可观察，因此 σ 最重要；给出各变量的敏感方向与 Vega 的主导地位。",
+      "notes": "五变量结构的直接询问。"
+    },
+    {
+      "id": "should-trigger-04",
+      "type": "should_trigger",
+      "prompt": "我们给一个没有市场价的长期期权定价，σ 该取多少？",
+      "expected_behavior": "应激活 bsm-sensitivity-diagnosis，说明不能取平值 IV，须沿期限结构与行权价方向按曲面外推；若外推矛盾，应给 IV 区间而非点值。",
+      "notes": "本 skill 的核心应用。"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "美式看跌期权怎么定价？",
+      "expected_behavior": "不应激活本 skill。B-S-M 只对欧式及无红利美式看涨成立，美式看跌需 model-selection 的树图/差分。",
+      "notes": "诱饵：同为期权定价，但 B-S-M 不适用。"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "这个报价是不是违反了下限？",
+      "expected_behavior": "不应激活本 skill。应先由 option-boundary-check 做无模型检验，更快且无需模型。",
+      "notes": "诱饵：涉及期权价格合理性，但诉求是无模型约束。"
+    },
+    {
+      "id": "should-not-trigger-03",
+      "type": "should_not_trigger",
+      "prompt": "帮我算这个期权明天到期的 Delta。",
+      "expected_behavior": "不应激活本 skill。应由 greeks-dynamic-hedging 处理——虽然 B-S-M 给出 Delta 公式，但用户诉求是对冲参数。",
+      "notes": "诱饵：公式来自 B-S-M，但落点是 Greeks 使用。"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "标的资产流动性很差，一天只成交几笔，B-S-M 还能用吗？",
+      "expected_behavior": "应激活本 skill 但结论需限定：可复制性要求能连续调仓，流动性差使动态对冲无法实施，模型价格只是'理论参考'而非可交易价；须结合流动性折价讨论，并声明这是模型假设的失效。",
+      "notes": "边界：可复制性的实操含义。"
+    }
+  ],
+  "minimum_pass_rate": 0.8,
+  "notes": "至少 3 条 should_trigger + 2 条 should_not_trigger + 1 条 edge_case。全部 should_not_trigger 必须通过 (诱饵容错为 0)。"
+}

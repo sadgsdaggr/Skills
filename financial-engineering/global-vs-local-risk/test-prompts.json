@@ -1,0 +1,59 @@
+{
+  "skill": "global-vs-local-risk",
+  "version": "0.1.0",
+  "source_book": "《金融工程》(第5版) — 郑振龙、陈蓉",
+  "darwin_compatible": true,
+  "test_cases": [
+    {
+      "id": "should-trigger-01",
+      "type": "should_trigger",
+      "prompt": "把所有 Greeks 都对冲中性了，是不是就没风险了？",
+      "expected_behavior": "应激活 global-vs-local-risk，说明局部中性（各因子偏导为零）不等于全局无风险：相关性在压力下跳升、非线性在极端情形失效，必须做情景与压力测试。",
+      "notes": "核心问题的直接命中。"
+    },
+    {
+      "id": "should-trigger-02",
+      "type": "should_trigger",
+      "prompt": "为什么 2008 年很多'已对冲'的组合还是巨亏？",
+      "expected_behavior": "应激活 global-vs-local-risk，解释危机中相关性从 0.3 跳到接近 1，原本分散的风险同时爆发；局部对冲假设相关性稳定，全局风险则否。",
+      "notes": "历史事件归因，属本 skill 的典型应用。"
+    },
+    {
+      "id": "should-trigger-03",
+      "type": "should_trigger",
+      "prompt": "分散投资为什么在极端行情下没用？",
+      "expected_behavior": "应激活 global-vs-local-risk，说明分散化依赖相关性稳定，而尾部相关性趋向 1；分散降低的是常态波动，不是尾部损失。",
+      "notes": "直击全局/局部之分。"
+    },
+    {
+      "id": "should-not-trigger-01",
+      "type": "should_not_trigger",
+      "prompt": "股票 A 和股票 B 的相关系数是 0.6，组合方差怎么算？",
+      "expected_behavior": "不应激活本 skill。这是组合方差的计算，属于技术性计算，可用通用金融数学；本 skill 关心的是'相关性不稳定'的方法论含义。",
+      "notes": "诱饵：涉及相关性，但只是数值计算。"
+    },
+    {
+      "id": "should-not-trigger-02",
+      "type": "should_not_trigger",
+      "prompt": "我的 VaR 模型回溯测试从来没突破过，是不是很好？",
+      "expected_behavior": "不应激活本 skill。应由 var-three-layer 处理——零突破是警告信号。",
+      "notes": "诱饵：风险话题，但落点是模型校准。"
+    },
+    {
+      "id": "should-not-trigger-03",
+      "type": "should_not_trigger",
+      "prompt": "这个结构化产品的最大损失是多少？",
+      "expected_behavior": "不应激活本 skill。应由 contract-decomposition + payoff-engineering 处理。",
+      "notes": "诱饵：涉及风险，但是产品条款问题。"
+    },
+    {
+      "id": "edge-01",
+      "type": "edge_case",
+      "prompt": "我做市商，每天高频调仓，局部对冲是不是就够了？",
+      "expected_behavior": "应激活本 skill 但结论需分层：高频调仓确实使局部对冲更接近连续对冲，降低了路径误差；但跳空（gap）风险不可通过对冲频率消除，且高频调仓本身引入交易成本与流动性风险。结论应是'局部对冲有效但需设定跳空保护'。",
+      "notes": "边界：高频场景下局部近似的有效性提升，但并未消灭全局风险。"
+    }
+  ],
+  "minimum_pass_rate": 0.8,
+  "notes": "至少 3 条 should_trigger + 2 条 should_not_trigger + 1 条 edge_case。全部 should_not_trigger 必须通过 (诱饵容错为 0)。"
+}
